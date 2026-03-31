@@ -16,12 +16,14 @@ import {
 } from '@gluestack-ui/themed';
 import { useCommands } from '@/context/CommandsContext';
 import { useScreenTracking, useAnalytics } from '@/hooks/useAnalytics';
+import { useActionExecutor, showActionFeedback } from '@/hooks/useActionExecutor';
 
 export default function CommandDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { commands, toggleCommand, removeCommand, refreshCommands } = useCommands();
   const router = useRouter();
   const { trackEvent } = useAnalytics();
+  const { executeAction, isExecuting, lastResult: actionResult, stopAudio, resetStatus } = useActionExecutor();
 
   useScreenTracking('Command Detail');
 
@@ -257,6 +259,71 @@ export default function CommandDetailScreen() {
                   </VStack>
                 </Box>
               </TouchableOpacity>
+
+              {/* Try Action Button + Feedback */}
+              <Box mt="$2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  borderRadius="$xl"
+                  borderColor="$primary300"
+                  onPress={async () => {
+                    resetStatus();
+                    const result = await executeAction(command);
+                    trackEvent('action_tried', {
+                      commandId: command.commandId,
+                      actionType: command.actionConfig.actionType,
+                      success: result.status === 'success',
+                    });
+                    if (result.status === 'error') {
+                      showActionFeedback(result);
+                    }
+                  }}
+                  isDisabled={isExecuting}
+                >
+                  <HStack space="sm" alignItems="center">
+                    <FontAwesome
+                      name={isExecuting ? 'spinner' : 'play-circle'}
+                      size={14}
+                      color="#6C5CE7"
+                    />
+                    <ButtonText color="$primary600" fontWeight="$bold">
+                      {isExecuting ? 'Running...' : 'Try Action'}
+                    </ButtonText>
+                  </HStack>
+                </Button>
+
+                {actionResult && (
+                  <Animated.View entering={FadeInDown.duration(300)}>
+                    <Box
+                      mt="$2"
+                      bg={actionResult.status === 'success' ? '#00B89415' : '#E1705515'}
+                      borderRadius="$lg"
+                      p="$3"
+                      borderWidth={1}
+                      borderColor={(actionResult.status === 'success' ? '#00B89440' : '#E1705540') as any}
+                    >
+                      <HStack space="sm" alignItems="center">
+                        <FontAwesome
+                          name={actionResult.status === 'success' ? 'check-circle' : 'exclamation-circle'}
+                          size={16}
+                          color={actionResult.status === 'success' ? '#00B894' : '#E17055'}
+                        />
+                        <Text size="xs" color="$textLight600" $dark-color="$textDark400" flex={1}>
+                          {actionResult.message}
+                        </Text>
+                        {actionResult.actionType === 'play_audio' && actionResult.status === 'success' && (
+                          <TouchableOpacity onPress={stopAudio}>
+                            <Box bg="$error100" p="$1.5" borderRadius="$full">
+                              <FontAwesome name="stop" size={10} color="#E17055" />
+                            </Box>
+                          </TouchableOpacity>
+                        )}
+                      </HStack>
+                    </Box>
+                  </Animated.View>
+                )}
+              </Box>
             </Animated.View>
 
             {/* Fallback & Settings */}

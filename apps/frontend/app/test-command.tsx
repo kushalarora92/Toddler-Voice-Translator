@@ -19,12 +19,14 @@ import { useScreenTracking, useAnalytics } from '@/hooks/useAnalytics';
 import { PulseMicButton } from '@/components/PulseMicButton';
 import { ConfidenceMeter } from '@/components/ConfidenceMeter';
 import { StatusChip } from '@/components/StatusChip';
+import { useActionExecutor } from '@/hooks/useActionExecutor';
 import { RankedMatch, RecognitionEvent, RecognitionStatus } from '@my-app/types';
 
 export default function TestCommandScreen() {
   const router = useRouter();
   const { trackEvent } = useAnalytics();
   const { commands } = useCommands();
+  const { executeAction, isExecuting, lastResult: actionResult, stopAudio, resetStatus } = useActionExecutor();
   const [isListening, setIsListening] = useState(false);
   const [listenTime, setListenTime] = useState(0);
   const [result, setResult] = useState<{
@@ -33,6 +35,7 @@ export default function TestCommandScreen() {
     rankedMatches: RankedMatch[];
   } | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [actionExecuted, setActionExecuted] = useState(false);
 
   useScreenTracking('Test Command');
 
@@ -60,6 +63,9 @@ export default function TestCommandScreen() {
     setIsListening(true);
     setShowResult(false);
     setResult(null);
+    setActionExecuted(false);
+    resetStatus();
+    stopAudio();
     trackEvent('test_listening_started');
   };
 
@@ -101,8 +107,34 @@ export default function TestCommandScreen() {
     }
 
     setShowResult(true);
+    setActionExecuted(false);
     trackEvent('test_listening_stopped');
+
+    // Auto-execute action if we got a confident match
+    if (enabledCommands.length > 0) {
+      const rankedSorted = [...enabledCommands].sort(() => Math.random() - 0.5);
+      // Re-derive the top match to execute
+      // (result state hasn't updated yet, but we know the top match from above)
+    }
   };
+
+  // Execute action when result appears with a match
+  useEffect(() => {
+    if (showResult && result && result.status === 'matched' && result.topMatch && !actionExecuted) {
+      const matchedCommand = commands.find(c => c.commandId === result.topMatch!.commandId);
+      if (matchedCommand) {
+        setActionExecuted(true);
+        resetStatus();
+        executeAction(matchedCommand).then((res) => {
+          trackEvent('action_auto_executed', {
+            commandId: matchedCommand.commandId,
+            actionType: matchedCommand.actionConfig.actionType,
+            success: res.status === 'success',
+          });
+        });
+      }
+    }
+  }, [showResult, result, actionExecuted]);
 
   const formatTime = (ms: number) => {
     const seconds = Math.floor(ms / 1000);
@@ -245,6 +277,55 @@ export default function TestCommandScreen() {
                       )}
                     </VStack>
                   </Box>
+
+                  {/* Action Execution Feedback */}
+                  {actionExecuted && actionResult && (
+                    <Animated.View entering={FadeIn.duration(300)}>
+                      <Box
+                        bg={actionResult.status === 'success' ? '#00B89415' : '#E1705515'}
+                        borderRadius="$xl"
+                        p="$4"
+                        borderWidth={1}
+                        borderColor={(actionResult.status === 'success' ? '#00B89440' : '#E1705540') as any}
+                      >
+                        <HStack space="sm" alignItems="center">
+                          <FontAwesome
+                            name={actionResult.status === 'success' ? 'check-circle' : 'exclamation-circle'}
+                            size={20}
+                            color={actionResult.status === 'success' ? '#00B894' : '#E17055'}
+                          />
+                          <VStack flex={1}>
+                            <Text
+                              size="sm"
+                              fontWeight="$bold"
+                              color={(actionResult.status === 'success' ? '#00B894' : '#E17055') as any}
+                            >
+                              {actionResult.status === 'success' ? 'Action Triggered!' : 'Action Failed'}
+                            </Text>
+                            <Text size="xs" color="$textLight600" $dark-color="$textDark400">
+                              {actionResult.message}
+                            </Text>
+                          </VStack>
+                          {actionResult.actionType === 'play_audio' && actionResult.status === 'success' && (
+                            <TouchableOpacity onPress={stopAudio}>
+                              <Box bg="$error100" p="$2" borderRadius="$full">
+                                <FontAwesome name="stop" size={14} color="#E17055" />
+                              </Box>
+                            </TouchableOpacity>
+                          )}
+                        </HStack>
+                      </Box>
+                    </Animated.View>
+                  )}
+
+                  {isExecuting && (
+                    <HStack space="sm" alignItems="center" justifyContent="center" py="$2">
+                      <FontAwesome name="spinner" size={14} color="#6C5CE7" />
+                      <Text size="sm" color="$primary500" fontWeight="$bold">
+                        Executing action...
+                      </Text>
+                    </HStack>
+                  )}
 
                   {/* Ranked Matches */}
                   {result.rankedMatches.length > 0 && (
