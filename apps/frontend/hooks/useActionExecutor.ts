@@ -12,6 +12,8 @@ import { useState, useCallback, useRef } from 'react';
 import { Platform, Alert } from 'react-native';
 import { Audio } from 'expo-av';
 import { ActionConfig, ActionType, Command } from '@my-app/types';
+import { useAudioPlayer, TrackInfo } from '@/context/AudioPlayerContext';
+import { COMMAND_COLORS } from '@my-app/types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -68,20 +70,12 @@ function resolveAudioUrl(config: ActionConfig, intentKey?: string): string | nul
 export function useActionExecutor() {
   const [status, setStatus] = useState<ExecutionStatus>('idle');
   const [lastResult, setLastResult] = useState<ExecutionResult | null>(null);
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const audioPlayer = useAudioPlayer();
 
-  /** Stop any currently playing audio */
+  /** Stop any currently playing audio (delegates to global player) */
   const stopAudio = useCallback(async () => {
-    if (soundRef.current) {
-      try {
-        await soundRef.current.stopAsync();
-        await soundRef.current.unloadAsync();
-      } catch {
-        // ignore – might already be unloaded
-      }
-      soundRef.current = null;
-    }
-  }, []);
+    await audioPlayer.stop();
+  }, [audioPlayer]);
 
   /** Execute an action from a command's config */
   const executeAction = useCallback(
@@ -96,33 +90,26 @@ export function useActionExecutor() {
         switch (config.actionType) {
           // ── Play Audio ────────────────────────────────────────────────
           case 'play_audio': {
-            await stopAudio();
-
             const url = resolveAudioUrl(config, command.normalizedIntentKey);
             if (!url) {
               throw new Error('No audio URL configured. Go to Action settings and add an audio URL.');
             }
 
-            // Configure audio mode for playback
-            await Audio.setAudioModeAsync({
-              playsInSilentModeIOS: true,
-              staysActiveInBackground: false,
-              shouldDuckAndroid: true,
-            });
+            // Determine a color for the player (from command or fallback)
+            const trackColor = command.color || COMMAND_COLORS[0] || '#6C5CE7';
+            const trackIcon = command.iconName || 'music';
 
-            const { sound } = await Audio.Sound.createAsync(
-              { uri: url },
-              { shouldPlay: true, volume: 1.0 }
-            );
-            soundRef.current = sound;
+            // Delegate to the global singleton audio player
+            const trackInfo: TrackInfo = {
+              title: command.label,
+              subtitle: config.description || 'Now playing',
+              iconName: trackIcon,
+              color: trackColor,
+              audioUrl: url,
+              commandId: command.commandId,
+            };
 
-            // Auto-cleanup when playback finishes
-            sound.setOnPlaybackStatusUpdate((playbackStatus) => {
-              if (playbackStatus.isLoaded && playbackStatus.didJustFinish) {
-                sound.unloadAsync();
-                soundRef.current = null;
-              }
-            });
+            await audioPlayer.play(trackInfo);
 
             result = {
               status: 'success',
@@ -227,7 +214,7 @@ export function useActionExecutor() {
         return result;
       }
     },
-    [stopAudio]
+    [audioPlayer]
   );
 
   /** Reset state back to idle */

@@ -12,10 +12,14 @@ import { config } from '../gluestack-ui.config';
 import { useColorScheme } from '@/components/useColorScheme';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { CommandsProvider } from '@/context/CommandsContext';
+import { AudioPlayerProvider } from '@/context/AudioPlayerContext';
 import { useVersionCheck } from '@/hooks/useVersionCheck';
 import Colors from '@/constants/Colors';
 import WebContainer from '@/components/WebContainer';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
+import { FullScreenPlayer } from '@/components/FullScreenPlayer';
+import { MiniPlayer } from '@/components/MiniPlayer';
+import { LockOverlay } from '@/components/LockOverlay';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -175,6 +179,11 @@ function RootLayoutNav() {
           />
         </Stack>
         </WebContainer>
+
+        {/* Global audio player overlays */}
+        <MiniPlayer />
+        <FullScreenPlayer />
+        <LockOverlay />
       </View>
     </ThemeProvider>
   );
@@ -224,11 +233,13 @@ function AppContent() {
 
   // Normal app flow
   return (
-    <AuthProvider>
-      <CommandsProvider>
-        <RootLayoutNav />
-      </CommandsProvider>
-    </AuthProvider>
+    <AudioPlayerProvider>
+      <AuthProvider>
+        <CommandsProvider>
+          <RootLayoutNav />
+        </CommandsProvider>
+      </AuthProvider>
+    </AudioPlayerProvider>
   );
 }
 
