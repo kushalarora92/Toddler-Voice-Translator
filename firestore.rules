@@ -14,14 +14,46 @@ service cloud.firestore {
     
     // Users collection - users can only access their own data
     match /users/{userId} {
-      // Users can read their own data
       allow read: if isOwner(userId);
-      
-      // Users can create/update their own data
       allow create, update: if isOwner(userId);
-      
-      // Users cannot delete their own data (use Cloud Functions for this)
       allow delete: if false;
+
+      // Commands subcollection
+      match /commands/{commandId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Command Samples subcollection (nested under commands)
+      match /commands/{commandId}/samples/{sampleId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Recognition Events subcollection
+      match /recognitionEvents/{eventId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // Action Executions subcollection
+      match /actionExecutions/{executionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isOwner(userId);
+        allow delete: if false;
+      }
+
+      // Household Settings (single document)
+      match /settings/{settingsId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId);
+        allow delete: if false;
+      }
     }
     
     // Default: deny all access to other collections

@@ -32,6 +32,8 @@ export default function ProfileSetupScreen() {
   const { refreshProfile, user } = useAuth();
   const { updateUserProfile } = useFirebaseFunctions();
   const [displayName, setDisplayName] = useState('');
+  const [childNickname, setChildNickname] = useState('');
+  const [childAgeMonths, setChildAgeMonths] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
@@ -43,6 +45,11 @@ export default function ProfileSetupScreen() {
     // Validate input
     if (!displayName.trim()) {
       setError('Please enter your name');
+      return;
+    }
+
+    if (!childNickname.trim()) {
+      setError('Please enter your child\'s nickname');
       return;
     }
 
@@ -60,9 +67,11 @@ export default function ProfileSetupScreen() {
     setError('');
 
     try {
-      // Update profile with active status
+      // Update profile with active status and child info
       await updateUserProfile({
         displayName: displayName.trim(),
+        childNickname: childNickname.trim(),
+        childAgeMonths: childAgeMonths ? parseInt(childAgeMonths, 10) : undefined,
         status: 'active',
       });
 
@@ -111,10 +120,10 @@ export default function ProfileSetupScreen() {
             {/* Header */}
             <VStack space="sm">
               <Heading size="xl" color="$textLight900" $dark-color="$textDark50">
-                Complete Your Profile
+                Set Up Your Family Profile
               </Heading>
               <Text size="md" color="$textLight600" $dark-color="$textDark400">
-                We need a bit more information to get you started
+                Tell us about you and your little one to get started
               </Text>
             </VStack>
 
@@ -135,9 +144,9 @@ export default function ProfileSetupScreen() {
 
             {/* Form */}
             <VStack space="lg">
-              <FormControl isInvalid={!!error} isRequired>
+              <FormControl isInvalid={!!error && !displayName.trim()} isRequired>
                 <FormControlLabel>
-                  <FormControlLabelText>Display Name</FormControlLabelText>
+                  <FormControlLabelText>Your Name</FormControlLabelText>
                 </FormControlLabel>
                 <Input>
                   <InputField
@@ -152,13 +161,49 @@ export default function ProfileSetupScreen() {
                     editable={!loading}
                   />
                 </Input>
+              </FormControl>
+
+              <FormControl isInvalid={!!error && !childNickname.trim()} isRequired>
+                <FormControlLabel>
+                  <FormControlLabelText>Child's Nickname</FormControlLabelText>
+                </FormControlLabel>
+                <Input>
+                  <InputField
+                    placeholder="What do you call your little one?"
+                    value={childNickname}
+                    onChangeText={(text: string) => {
+                      setChildNickname(text);
+                      setError('');
+                    }}
+                    autoCapitalize="words"
+                    editable={!loading}
+                  />
+                </Input>
+              </FormControl>
+
+              <FormControl>
+                <FormControlLabel>
+                  <FormControlLabelText>Child's Age (months, optional)</FormControlLabelText>
+                </FormControlLabel>
+                <Input>
+                  <InputField
+                    placeholder="e.g., 18"
+                    value={childAgeMonths}
+                    onChangeText={(text: string) => setChildAgeMonths(text.replace(/[^0-9]/g, ''))}
+                    keyboardType="numeric"
+                    editable={!loading}
+                  />
+                </Input>
+              </FormControl>
+
                 {error && (
+                  <FormControl isInvalid={true}>
                   <FormControlError>
                     <FormControlErrorIcon as={AlertCircleIcon} />
                     <FormControlErrorText>{error}</FormControlErrorText>
                   </FormControlError>
+                  </FormControl>
                 )}
-              </FormControl>
 
               {/* Privacy Policy Agreement */}
               <VStack 
@@ -221,7 +266,7 @@ export default function ProfileSetupScreen() {
               <Button
                 size="lg"
                 onPress={handleSubmit}
-                isDisabled={loading || !displayName.trim() || !agreedToPrivacy}
+                isDisabled={loading || !displayName.trim() || !childNickname.trim() || !agreedToPrivacy}
                 bg="$primary500"
                 $dark-bg="$primary600"
                 opacity={!agreedToPrivacy ? 0.5 : 1}

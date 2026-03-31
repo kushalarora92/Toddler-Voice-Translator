@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "journey-to-citizen"
-  }
+    "default": "journey-to-citizen",
+    "prod": "toddler-voice-translator"
+  },
+  "targets": {},
+  "etags": {}
 }

@@ -1,19 +1,19 @@
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#fff';
+const tintColorLight = '#6C5CE7';
+const tintColorDark = '#A29BFE';
 
 export default {
   light: {
-    text: '#000',
-    background: '#fff',
+    text: '#1a1a2e',
+    background: '#F8F9FA',
     tint: tintColorLight,
-    tabIconDefault: '#ccc',
+    tabIconDefault: '#B2BEC3',
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#fff',
-    background: '#000',
+    text: '#F8F9FA',
+    background: '#1a1a2e',
     tint: tintColorDark,
-    tabIconDefault: '#ccc',
+    tabIconDefault: '#636e72',
     tabIconSelected: tintColorDark,
   },
 };

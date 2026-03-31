@@ -13,6 +13,9 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { path: '/(tabs)', label: 'Dashboard', icon: 'home' },
+  { path: '/(tabs)/commands', label: 'Commands', icon: 'list' },
+  { path: '/(tabs)/training', label: 'Training', icon: 'microphone' },
+  { path: '/(tabs)/activity', label: 'Activity', icon: 'history' },
   { path: '/(tabs)/profile', label: 'Profile', icon: 'user' },
 ];
 

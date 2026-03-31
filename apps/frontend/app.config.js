@@ -1,14 +1,14 @@
 module.exports = {
   expo: {
-    name: 'My App',
-    slug: 'my-app',
+    name: 'Toddler Voice Translator',
+    slug: 'toddler-voice-translator',
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
-    scheme: 'my-app',
+    scheme: 'toddler-voice-translator',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
-    owner: 'your-expo-username',
+    owner: 'kushalarora92',
     extra: {
       eas: {
         projectId: 'YOUR_EAS_PROJECT_ID',
@@ -17,26 +17,28 @@ module.exports = {
     splash: {
       image: './assets/images/splash-icon.png',
       resizeMode: 'contain',
-      backgroundColor: '#ffffff',
+      backgroundColor: '#6C5CE7',
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.yourcompany.myapp',
+      bundleIdentifier: 'com.kodianlabs.toddlervoicetranslator',
       googleServicesFile: process.env.GOOGLE_SERVICE_INFO_PLIST || './GoogleService-Info.plist',
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+        NSMicrophoneUsageDescription: 'Toddler Voice Translator needs microphone access to record and recognize your child\'s voice commands.',
       },
       usesAppleSignIn: true,
     },
     android: {
       adaptiveIcon: {
         foregroundImage: './assets/images/adaptive-icon.png',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#6C5CE7',
       },
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
-      package: 'com.yourcompany.myapp',
+      package: 'com.kodianlabs.toddlervoicetranslator',
       googleServicesFile: process.env.GOOGLE_SERVICES_JSON || './google-services.json',
+      permissions: ['RECORD_AUDIO'],
     },
     web: {
       bundler: 'metro',

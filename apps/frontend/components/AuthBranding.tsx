@@ -24,8 +24,8 @@ interface AuthBrandingProps {
 export function AuthBranding({
   showTitle = false,
   showTagline = false,
-  title = 'My App',
-  tagline = 'Welcome to your app',
+  title = 'Toddler Voice Translator',
+  tagline = 'Turn tiny words into big actions',
 }: AuthBrandingProps) {
   return (
     <VStack space="sm" alignItems="center" gap="0">

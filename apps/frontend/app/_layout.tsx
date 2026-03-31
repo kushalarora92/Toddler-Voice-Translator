@@ -11,6 +11,7 @@ import { config } from '../gluestack-ui.config';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { CommandsProvider } from '@/context/CommandsContext';
 import { useVersionCheck } from '@/hooks/useVersionCheck';
 import Colors from '@/constants/Colors';
 import WebContainer from '@/components/WebContainer';
@@ -89,8 +90,57 @@ function RootLayoutNav() {
           <Stack.Screen name="auth" options={{ headerShown: false }} />
           <Stack.Screen name="profile-setup" options={{ headerShown: false }} />
           <Stack.Screen name="account-deletion" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          <Stack.Screen 
+            name="command-detail" 
+            options={{ 
+              title: 'Command Details',
+              headerShown: true,
+              presentation: 'card',
+            }} 
+          />
+          <Stack.Screen 
+            name="add-command" 
+            options={{ 
+              title: 'Add Command',
+              headerShown: true,
+              presentation: 'card',
+            }} 
+          />
+          <Stack.Screen 
+            name="record-samples" 
+            options={{ 
+              title: 'Record Samples',
+              headerShown: true,
+              presentation: 'card',
+            }} 
+          />
+          <Stack.Screen 
+            name="test-command" 
+            options={{ 
+              title: 'Test Recognition',
+              headerShown: true,
+              presentation: 'card',
+            }} 
+          />
+          <Stack.Screen 
+            name="action-mapping" 
+            options={{ 
+              title: 'Action Mapping',
+              headerShown: true,
+              presentation: 'card',
+            }} 
+          />
+          <Stack.Screen 
+            name="permissions" 
+            options={{ 
+              title: 'Permissions',
+              headerShown: true,
+              presentation: 'card',
+            }} 
+          />
           <Stack.Screen 
             name="privacy" 
             options={{ 
@@ -175,7 +225,9 @@ function AppContent() {
   // Normal app flow
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <CommandsProvider>
+        <RootLayoutNav />
+      </CommandsProvider>
     </AuthProvider>
   );
 }
